@@ -1,0 +1,6 @@
+{
+  "name": "صدى الدبلجة",
+  "description": "تطبيق احترافي مجاني لترجمة الفيديوهات تلقائياً ودبلجتها صوتياً وتنزيل الفيديو المدبلج بجودة عالية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

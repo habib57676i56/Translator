@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="studio_videos" path="studio_videos/" />
+    <files-path name="dubbed_videos" path="dubbed_videos/" />
+    <files-path name="subtitles" path="subtitles/" />
+    <cache-path name="shared_cache" path="." />
+</paths>

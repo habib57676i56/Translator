@@ -1,0 +1,57 @@
+<resources>
+    <string name="app_name">صدى الدبلجة</string>
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_downloader">تنزيل فيديو</string>
+    <string name="nav_library">مشاريعي</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <string name="hero_badge_free">مجاني 100% • بدون اشتراك أو حساب</string>
+    <string name="hero_title">استوديو الدبلجة والترجمة الذكية</string>
+    <string name="hero_subtitle">ترجم أي فيديو تلقائياً ودبلجه بأصوات متعددة متزامنة مع الحفاظ على الموسيقى الخلفية</string>
+
+    <string name="action_pick_video">اختر فيديو من الجهاز</string>
+    <string name="action_download_url">تنزيل من رابط</string>
+    <string name="action_start_dubbing">ترجمة ودبلجة تلقائية الآن</string>
+    <string name="action_redub_audio">إعادة دبلجة الصوت بالتعديلات</string>
+    <string name="action_save_gallery">حفظ الفيديو بالمعرض</string>
+    <string name="action_export_srt">تصدير ترجمة SRT</string>
+    <string name="action_share_video">مشاركة</string>
+
+    <string name="label_target_language">لغة ولهجة الدبلجة</string>
+    <string name="label_voice_style">نمط الأداء الصوتي</string>
+    <string name="label_audio_mixer">مازج الصوت الاحترافي (Auto-Ducking)</string>
+    <string name="label_original_volume">صوت الفيديو الأصلي بالخلفية</string>
+    <string name="label_dubbed_volume">قوة صوت الدبلجة</string>
+    <string name="label_show_subtitles">إظهار الترجمة المتزامنة على الفيديو</string>
+    <string name="label_dub_script">سيناريو الترجمة والدبلجة المتزامن</string>
+
+    <string name="track_original">الأصلي</string>
+    <string name="track_dubbed">المدبلج</string>
+
+    <string name="downloader_title">تنزيل الفيديوهات مباشرة</string>
+    <string name="downloader_subtitle">الصق رابط فيديو مباشر (MP4 / WEBM) أو رابط صفحة تحتوي فيديو لتنزيله وحفظه أو دبلجته فوراً</string>
+    <string name="downloader_hint">https://example.com/video.mp4</string>
+    <string name="downloader_paste">لصق</string>
+    <string name="downloader_start">بدء التنزيل</string>
+    <string name="downloader_open_studio">فتح في استوديو الدبلجة</string>
+
+    <string name="library_title">مشاريعي المحفوظة</string>
+    <string name="library_empty_title">لا توجد مشاريع بعد</string>
+    <string name="library_empty_subtitle">اختر فيديو من جهازك أو نزّل فيديو من رابط لبدء أول مشروع دبلجة احترافي مجاناً</string>
+
+    <string name="settings_title">الإعدادات وبناء APK</string>
+    <string name="settings_free_banner_title">تطبيق مجاني بالكامل بدون قيود</string>
+    <string name="settings_free_banner_desc">يعمل بدون اشتراكات شهرية وبدون الحاجة لتسجيل الدخول بحساب جوجل، مع حفظ كافة ملفاتك محلياً على جهازك بخصوصية تامة.</string>
+    <string name="settings_github_title">بناء وتنزيل APK تلقائياً عبر GitHub</string>
+    <string name="settings_github_desc">تم تضمين ملف أتمتة GitHub Actions جاهز في المشروع (.github/workflows/build-apk.yml). عند رفع الكود إلى GitHub سيقوم تلقائياً ببناء ملف SadaDub.apk جاهز للتنزيل والتثبيت المباشر دون الحاجة لمتجر Google Play.</string>
+    <string name="settings_tts_title">محرك الأصوات المثبت على الجهاز</string>
+    <string name="settings_tts_button">فتح إعدادات أصوات النظام (TTS)</string>
+    <string name="settings_dark_mode">المظهر السينمائي الداكن</string>
+
+    <string name="cd_hero_banner">صورة استوديو الدبلجة الصوتية</string>
+    <string name="cd_empty_library">لا توجد مشاريع محفوظة</string>
+    <string name="cd_play_pause">تشغيل أو إيقاف مؤقت</string>
+    <string name="cd_preview_segment">معاينة نطق هذا المقطع</string>
+    <string name="cd_edit_segment">تعديل نص الترجمة</string>
+    <string name="cd_delete_project">حذف المشروع</string>
+</resources>
