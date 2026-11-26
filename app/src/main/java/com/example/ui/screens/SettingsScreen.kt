@@ -1,7 +1,7 @@
 package com.example.ui.screens
 
-import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,43 +13,47 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.R
+import com.example.translation.TranslationEngineMode
 
 @Composable
 fun SettingsScreen(
     darkTheme: Boolean,
+    uiRtlArabic: Boolean,
+    engineMode: TranslationEngineMode,
+    customLibreUrl: String,
+    realTimeTranslateOnPlay: Boolean,
     onToggleDarkTheme: (Boolean) -> Unit,
+    onToggleUiRtlArabic: (Boolean) -> Unit,
+    onSelectEngineMode: (TranslationEngineMode) -> Unit,
+    onCustomLibreUrlChange: (String) -> Unit,
+    onToggleRealTimeTranslate: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
@@ -57,19 +61,19 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 680.dp),
+                .widthIn(max = 720.dp),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
                 Text(
-                    text = stringResource(R.string.settings_title),
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = "الإعدادات والخصوصية ومحرك الترجمة",
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
 
-            // 100% Free & No Login Card
+            // Privacy & Zero Cloud AI Banner
             item {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -83,20 +87,20 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.Top
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Verified,
+                            imageVector = Icons.Default.Shield,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(26.dp)
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = stringResource(R.string.settings_free_banner_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                text = "خصوصية كاملة • بدون Gemini أو حسابات أو اشتراكات",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = stringResource(R.string.settings_free_banner_desc),
-                                style = MaterialTheme.typography.bodyMedium,
+                                text = "لا يتم رفع فيديوهاتك الخاصة لأي خادم خارجي أبداً. تعمل الترجمة عبر حزم اللغات المحلية أوفلاين (ML Kit) والمحركات المفتوحة المصدر (LibreTranslate) بلا حدود على عدد السطور.",
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -104,7 +108,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Theme Toggle Card (Full clickable row + Switch + Explicit Dark / Light Chips)
+            // Dark / Light Theme Card (instant + persisted)
             item {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -116,7 +120,7 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onToggleDarkTheme(!darkTheme) }
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
@@ -126,7 +130,7 @@ fun SettingsScreen(
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
                                     imageVector = if (darkTheme) Icons.Default.DarkMode else Icons.Default.LightMode,
@@ -134,13 +138,9 @@ fun SettingsScreen(
                                     tint = MaterialTheme.colorScheme.secondary
                                 )
                                 Column {
+                                    Text("المظهر (الوضع الداكن / الفاتح)", style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        text = stringResource(R.string.settings_dark_mode),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = if (darkTheme) "المظهر الحالي: داكن" else "المظهر الحالي: فاتح",
+                                        text = if (darkTheme) "المظهر الحالي: داكن سينمائي" else "المظهر الحالي: فاتح نهاري",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -160,13 +160,7 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = darkTheme,
                                 onClick = { onToggleDarkTheme(true) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.DarkMode,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                },
+                                leadingIcon = { Icon(Icons.Default.DarkMode, null, modifier = Modifier.size(18.dp)) },
                                 label = { Text("الوضع الداكن") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -181,13 +175,7 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = !darkTheme,
                                 onClick = { onToggleDarkTheme(false) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.LightMode,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                },
+                                leadingIcon = { Icon(Icons.Default.LightMode, null, modifier = Modifier.size(18.dp)) },
                                 label = { Text("الوضع الفاتح") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -204,7 +192,43 @@ fun SettingsScreen(
                 }
             }
 
-            // Device TTS Voices Settings shortcut
+            // UI Layout Direction (Arabic RTL / English LTR)
+            item {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onToggleUiRtlArabic(!uiRtlArabic) }
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Column {
+                                Text("اتجاه الواجهة (عربي RTL / إنجليزي LTR)", style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    text = if (uiRtlArabic) "الوضع الحالي: من اليمين لليسار (RTL)" else "الوضع الحالي: من اليسار لليمين (LTR)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Switch(checked = uiRtlArabic, onCheckedChange = onToggleUiRtlArabic)
+                    }
+                }
+            }
+
+            // Translation Engine Mode & Real-Time Toggle
             item {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -216,90 +240,78 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text("وضع محرك الترجمة", style = MaterialTheme.typography.titleMedium)
+                        }
+
+                        TranslationEngineMode.entries.forEach { mode ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onSelectEngineMode(mode) }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = engineMode == mode,
+                                    onClick = { onSelectEngineMode(mode) }
+                                )
+                                Text(mode.labelAr, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.RecordVoiceOver,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_tts_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                            Text("ترجمة فورية تلقائية أثناء تشغيل الفيديو", style = MaterialTheme.typography.bodyMedium)
+                            Switch(
+                                checked = realTimeTranslateOnPlay,
+                                onCheckedChange = onToggleRealTimeTranslate
                             )
                         }
-                        Text(
-                            text = "للحصول على أوضح نطق عربي مجاني بدون إنترنت، يمكنك اختيار حزمة الصوت العربية عالية الدقة من إعدادات تحويل النص إلى كلام في هاتفك.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                        OutlinedTextField(
+                            value = customLibreUrl,
+                            onValueChange = onCustomLibreUrlChange,
+                            label = { Text("رابط خادم LibreTranslate مفتوح المصدر (اختياري)") },
+                            placeholder = { Text("https://libretranslate.example.com") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        FilledTonalButton(
-                            onClick = {
-                                runCatching {
-                                    context.startActivity(
-                                        Intent("com.android.settings.TTS_SETTINGS").apply {
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        }
-                                    )
-                                }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .testTag("open_tts_settings_button")
-                        ) {
-                            Icon(Icons.Default.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.settings_tts_button))
-                        }
                     }
                 }
             }
 
-            // GitHub Actions APK Build Guide
+            // GitHub Releases APK info
             item {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f)),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Build,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_github_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.Build, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                            Text("بناء وتنزيل APK تلقائياً عبر GitHub", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
                         }
                         Text(
-                            text = stringResource(R.string.settings_github_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "الخطوات بعد دفع المشروع إلى GitHub:\n1. افتح تبويب Actions في مستودعك.\n2. اختر آخر تشغيل لـ Build Android APK.\n3. اضغط على SadaDub-APK في قسم Artifacts لتنزيل ملف التثبيت مباشرة.",
+                            text = "عند رفع التحديثات إلى GitHub، يتم بناء ونشر ملف SadaDub.apk تلقائياً داخل صفحة الإصدارات (Releases) للتنزيل والتثبيت المباشر بدون متجر Google Play.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
+
+            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
 }

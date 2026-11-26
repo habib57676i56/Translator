@@ -16,16 +16,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.outlined.Book
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,42 +45,40 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ai.configureAppCheck
-import com.example.ui.AppTab
-import com.example.ui.StudioViewModel
-import com.example.ui.screens.DownloaderScreen
-import com.example.ui.screens.LibraryScreen
+import com.example.dictionary.DictionaryEntryEntity
+import com.example.dictionary.TerminologyCollectionEntity
+import com.example.ui.MainTab
+import com.example.ui.TranslatorUiState
+import com.example.ui.TranslatorViewModel
+import com.example.ui.screens.DictionaryScreen
+import com.example.ui.screens.LanguagesScreen
+import com.example.ui.screens.PlayerStudioScreen
 import com.example.ui.screens.SettingsScreen
-import com.example.ui.screens.StudioScreen
 import com.example.ui.theme.SadaDubTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // STEP 1 (MANDATORY): Configure Firebase App Check with launch intent BEFORE UI/ViewModels
-        configureAppCheck(this, intent)
-
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.Transparent.toArgb()),
-            navigationBarStyle = SystemBarStyle.dark(Color.Transparent.toArgb())
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
 
         setContent {
-            val viewModel: StudioViewModel = viewModel()
+            val viewModel: TranslatorViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            val savedProjects by viewModel.savedProjects.collectAsStateWithLifecycle()
+            val dictionaryEntries by viewModel.dictionaryEntries.collectAsStateWithLifecycle()
+            val collections by viewModel.collections.collectAsStateWithLifecycle()
 
             LaunchedEffect(uiState.darkTheme) {
-                val barStyle = if (uiState.darkTheme) {
+                val style = if (uiState.darkTheme) {
                     SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 } else {
                     SystemBarStyle.light(
@@ -88,26 +86,27 @@ class MainActivity : ComponentActivity() {
                         android.graphics.Color.TRANSPARENT
                     )
                 }
-                enableEdgeToEdge(
-                    statusBarStyle = barStyle,
-                    navigationBarStyle = barStyle
-                )
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
 
-            SadaDubTheme(darkTheme = uiState.darkTheme) {
-                SadaDubAppShell(
+            SadaDubTheme(
+                darkTheme = uiState.darkTheme,
+                rtlLayout = uiState.uiRtlArabic
+            ) {
+                TranslatorAppShell(
                     viewModel = viewModel,
                     uiState = uiState,
-                    savedProjects = savedProjects
+                    dictionaryEntries = dictionaryEntries,
+                    collections = collections
                 )
             }
         }
     }
 }
 
-private data class NavDestination(
-    val tab: AppTab,
-    val labelRes: Int,
+private data class NavDest(
+    val tab: MainTab,
+    val label: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val testTag: String
@@ -115,74 +114,63 @@ private data class NavDestination(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SadaDubAppShell(
-    viewModel: StudioViewModel,
-    uiState: com.example.ui.StudioUiState,
-    savedProjects: List<com.example.data.DubProjectEntity>
+private fun TranslatorAppShell(
+    viewModel: TranslatorViewModel,
+    uiState: TranslatorUiState,
+    dictionaryEntries: List<DictionaryEntryEntity>,
+    collections: List<TerminologyCollectionEntity>
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(uiState.statusBannerMessage) {
-        val msg = uiState.statusBannerMessage
+    LaunchedEffect(uiState.snackbarMessage) {
+        val msg = uiState.snackbarMessage
         if (!msg.isNullOrBlank()) {
             snackbarHostState.showSnackbar(msg)
-            viewModel.clearBannerMessage()
+            viewModel.clearSnackbar()
         }
     }
 
-    // Handle back button cleanly when on non-Studio tabs
-    BackHandler(enabled = uiState.activeTab != AppTab.STUDIO) {
-        viewModel.selectTab(AppTab.STUDIO)
+    BackHandler(enabled = uiState.activeTab != MainTab.PLAYER_STUDIO) {
+        viewModel.selectTab(MainTab.PLAYER_STUDIO)
     }
 
     // Zero-permission Android Photo Picker for videos
-    val photoPickerLauncher = rememberLauncherForActivityResult(
+    val videoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) {
-            viewModel.importVideoUri(uri)
-        }
+        if (uri != null) viewModel.importVideoUri(uri)
     }
 
-    // Zero-permission Storage Access Framework file picker for MKV/WEBM/MOV files
-    val documentPickerLauncher = rememberLauncherForActivityResult(
+    // Zero-permission SAF OpenDocument for SRT / VTT / ASS / SSA / TXT subtitles
+    val subtitlePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null) {
-            viewModel.importVideoUri(uri)
-        }
+        if (uri != null) viewModel.importSubtitleUri(uri)
     }
 
     val destinations = remember {
         listOf(
-            NavDestination(AppTab.STUDIO, R.string.nav_studio, Icons.Filled.GraphicEq, Icons.Outlined.GraphicEq, "nav_studio"),
-            NavDestination(AppTab.DOWNLOADER, R.string.nav_downloader, Icons.Filled.Download, Icons.Outlined.Download, "nav_downloader"),
-            NavDestination(AppTab.LIBRARY, R.string.nav_library, Icons.Filled.VideoLibrary, Icons.Outlined.VideoLibrary, "nav_library"),
-            NavDestination(AppTab.SETTINGS, R.string.nav_settings, Icons.Filled.Settings, Icons.Outlined.Settings, "nav_settings")
+            NavDest(MainTab.PLAYER_STUDIO, "المشغل", Icons.Filled.Subtitles, Icons.Outlined.Subtitles, "nav_player"),
+            NavDest(MainTab.DICTIONARY, "القاموس", Icons.Filled.Book, Icons.Outlined.Book, "nav_dictionary"),
+            NavDest(MainTab.LANGUAGES, "اللغات", Icons.Filled.Language, Icons.Outlined.Language, "nav_languages"),
+            NavDest(MainTab.SETTINGS, "الإعدادات", Icons.Filled.Settings, Icons.Outlined.Settings, "nav_settings")
         )
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useNavRail = maxWidth >= 600.dp
+        val useRail = maxWidth >= 600.dp
 
         Row(modifier = Modifier.fillMaxSize()) {
-            if (useNavRail) {
-                NavigationRail(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ) {
-                    destinations.forEach { dest ->
-                        val selected = uiState.activeTab == dest.tab
+            if (useRail) {
+                NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+                    destinations.forEach { d ->
+                        val selected = uiState.activeTab == d.tab
                         NavigationRailItem(
                             selected = selected,
-                            onClick = { viewModel.selectTab(dest.tab) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                    contentDescription = stringResource(dest.labelRes)
-                                )
-                            },
-                            label = { Text(stringResource(dest.labelRes)) },
-                            modifier = Modifier.testTag(dest.testTag)
+                            onClick = { viewModel.selectTab(d.tab) },
+                            icon = { Icon(if (selected) d.selectedIcon else d.unselectedIcon, contentDescription = d.label) },
+                            label = { Text(d.label) },
+                            modifier = Modifier.testTag(d.testTag)
                         )
                     }
                 }
@@ -192,7 +180,7 @@ private fun SadaDubAppShell(
                 modifier = Modifier.weight(1f),
                 containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets.safeDrawing,
-                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                snackbarHost = { SnackbarHost(snackbarHostState) },
                 topBar = {
                     CenterAlignedTopAppBar(
                         title = {
@@ -209,7 +197,7 @@ private fun SadaDubAppShell(
                             ) {
                                 Icon(
                                     imageVector = if (uiState.darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                                    contentDescription = if (uiState.darkTheme) "التبديل إلى الوضع الفاتح" else "التبديل إلى الوضع الداكن",
+                                    contentDescription = if (uiState.darkTheme) "الوضع الفاتح" else "الوضع الداكن",
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -220,90 +208,95 @@ private fun SadaDubAppShell(
                     )
                 },
                 bottomBar = {
-                    if (!useNavRail) {
+                    if (!useRail) {
                         NavigationBar(
                             containerColor = MaterialTheme.colorScheme.surface,
                             tonalElevation = 4.dp
                         ) {
-                            destinations.forEach { dest ->
-                                val selected = uiState.activeTab == dest.tab
+                            destinations.forEach { d ->
+                                val selected = uiState.activeTab == d.tab
                                 NavigationBarItem(
                                     selected = selected,
-                                    onClick = { viewModel.selectTab(dest.tab) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = stringResource(dest.labelRes)
-                                        )
-                                    },
-                                    label = { Text(stringResource(dest.labelRes)) },
-                                    modifier = Modifier.testTag(dest.testTag)
+                                    onClick = { viewModel.selectTab(d.tab) },
+                                    icon = { Icon(if (selected) d.selectedIcon else d.unselectedIcon, contentDescription = d.label) },
+                                    label = { Text(d.label) },
+                                    modifier = Modifier.testTag(d.testTag)
                                 )
                             }
                         }
                     }
                 }
             ) { innerPadding ->
-                val contentMod = Modifier
+                val mod = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
 
                 when (uiState.activeTab) {
-                    AppTab.STUDIO -> StudioScreen(
+                    MainTab.PLAYER_STUDIO -> PlayerStudioScreen(
                         uiState = uiState,
-                        onPickVideoGallery = {
-                            photoPickerLauncher.launch(
+                        onImportVideo = {
+                            videoPicker.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
                             )
                         },
-                        onPickVideoFiles = {
-                            documentPickerLauncher.launch(arrayOf("video/*"))
+                        onImportSubtitle = {
+                            subtitlePicker.launch(arrayOf("*/*"))
                         },
-                        onGoToDownloader = { viewModel.selectTab(AppTab.DOWNLOADER) },
-                        onSelectLanguage = viewModel::setTargetLanguage,
-                        onSelectVoiceStyle = viewModel::setVoiceStyle,
-                        onOriginalVolumeChange = viewModel::setOriginalVolume,
-                        onDubbedVolumeChange = viewModel::setDubbedVolume,
-                        onToggleTrack = viewModel::setPlayDubbedTrack,
-                        onToggleSubtitles = viewModel::setShowSubtitles,
-                        onStartTranslateAndDub = viewModel::startFullTranslateAndDub,
-                        onRedubOnly = viewModel::redubWithCurrentSettings,
-                        onRetranslateLanguage = viewModel::retranslateToSelectedLanguage,
-                        onPreviewSegment = viewModel::previewSegmentVoice,
-                        onEditSegment = viewModel::openSegmentEditor,
-                        onSaveEditedSegment = viewModel::updateSegment,
-                        onDismissSegmentEditor = viewModel::dismissSegmentEditor,
-                        onSaveToGallery = viewModel::saveCurrentVideoToGallery,
-                        onExportSrt = viewModel::exportAndShareSrt,
-                        onShareVideo = viewModel::shareCurrentVideo,
-                        onNewSession = viewModel::startNewVideoSession,
-                        onDismissError = viewModel::clearPipelineError,
-                        modifier = contentMod
+                        onSelectSourceLang = viewModel::setSourceLanguage,
+                        onSelectTargetLang = viewModel::setTargetLanguage,
+                        onTranslateAll = { viewModel.translateAllSubtitles(retranslateExisting = true) },
+                        onCancelTranslation = viewModel::cancelTranslation,
+                        onPlayheadTick = viewModel::onVideoPlayheadTick,
+                        onAdjustSyncMs = viewModel::adjustSyncOffsetMs,
+                        onResetSync = viewModel::resetSyncOffset,
+                        onCycleDisplayMode = viewModel::cycleDisplayMode,
+                        onFontSizeChange = viewModel::updateFontSize,
+                        onColorChange = viewModel::updateTextColor,
+                        onBgOpacityChange = viewModel::updateBackgroundOpacity,
+                        onSeekTo = viewModel::requestSeekTo,
+                        onSeekConsumed = viewModel::consumeSeekRequest,
+                        onRunQc = viewModel::runQualityCheck,
+                        onDismissQc = viewModel::dismissQcDialog,
+                        onRetranslateFlagged = viewModel::retranslateFlaggedCues,
+                        onOpenCueEditor = viewModel::openCueEditor,
+                        onDismissCueEditor = viewModel::dismissCueEditor,
+                        onSaveCueEdit = viewModel::saveCueEdit,
+                        onExportSubtitles = viewModel::exportSubtitles,
+                        modifier = mod
                     )
 
-                    AppTab.DOWNLOADER -> DownloaderScreen(
-                        urlInput = uiState.downloadUrlInput,
-                        downloadState = uiState.downloadState,
-                        onUrlChange = viewModel::onDownloadUrlChanged,
-                        onStartDownload = viewModel::startVideoDownload,
-                        onCancelDownload = viewModel::cancelDownload,
-                        onOpenInStudio = viewModel::openDownloadedFileInStudio,
-                        onSaveToGallery = viewModel::saveDownloadedFileToGallery,
-                        modifier = contentMod
+                    MainTab.DICTIONARY -> DictionaryScreen(
+                        entries = dictionaryEntries,
+                        collections = collections,
+                        defaultTargetLang = uiState.targetLangCode,
+                        onAddEntry = viewModel::addDictionaryEntry,
+                        onToggleEntry = viewModel::toggleDictionaryEntry,
+                        onDeleteEntry = viewModel::deleteDictionaryEntry,
+                        onCreateCollection = viewModel::createCollection,
+                        modifier = mod
                     )
 
-                    AppTab.LIBRARY -> LibraryScreen(
-                        projects = savedProjects,
-                        onOpenProject = viewModel::openProject,
-                        onDeleteProject = viewModel::deleteProject,
-                        onGoToStudio = { viewModel.selectTab(AppTab.STUDIO) },
-                        modifier = contentMod
+                    MainTab.LANGUAGES -> LanguagesScreen(
+                        downloadedPackCodes = uiState.downloadedPackCodes,
+                        downloadingPacks = uiState.downloadingPacks,
+                        onDownloadPack = viewModel::downloadLanguagePack,
+                        onDeletePack = viewModel::deleteLanguagePack,
+                        onRefresh = viewModel::refreshDownloadedPacks,
+                        modifier = mod
                     )
 
-                    AppTab.SETTINGS -> SettingsScreen(
+                    MainTab.SETTINGS -> SettingsScreen(
                         darkTheme = uiState.darkTheme,
+                        uiRtlArabic = uiState.uiRtlArabic,
+                        engineMode = uiState.engineMode,
+                        customLibreUrl = uiState.customLibreTranslateUrl,
+                        realTimeTranslateOnPlay = uiState.realTimeTranslateOnPlay,
                         onToggleDarkTheme = viewModel::toggleDarkTheme,
-                        modifier = contentMod
+                        onToggleUiRtlArabic = viewModel::toggleUiDirectionArabic,
+                        onSelectEngineMode = viewModel::setEngineMode,
+                        onCustomLibreUrlChange = viewModel::setCustomLibreTranslateUrl,
+                        onToggleRealTimeTranslate = viewModel::setRealTimeTranslateOnPlay,
+                        modifier = mod
                     )
                 }
             }

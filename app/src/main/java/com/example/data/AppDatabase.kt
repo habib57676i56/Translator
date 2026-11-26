@@ -4,10 +4,20 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.dictionary.DictionaryDao
+import com.example.dictionary.DictionaryEntryEntity
+import com.example.dictionary.TerminologyCollectionEntity
 
-@Database(entities = [DubProjectEntity::class], version = 1, exportSchema = false)
+@Database(
+    entities = [
+        DictionaryEntryEntity::class,
+        TerminologyCollectionEntity::class
+    ],
+    version = 2,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun dubProjectDao(): DubProjectDao
+    abstract fun dictionaryDao(): DictionaryDao
 
     companion object {
         @Volatile
@@ -18,8 +28,11 @@ abstract class AppDatabase : RoomDatabase() {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "sada_dub_studio.db"
-                ).build().also { INSTANCE = it }
+                    "sada_sub_translator.db"
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
+                    .also { INSTANCE = it }
             }
         }
     }

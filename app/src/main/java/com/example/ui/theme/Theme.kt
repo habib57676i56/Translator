@@ -78,11 +78,13 @@ private val SadaDubShapes = Shapes(
 @Composable
 fun SadaDubTheme(
     darkTheme: Boolean = true,
+    rtlLayout: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) StudioDarkColorScheme else StudioLightColorScheme
+    val direction = if (rtlLayout) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = SadaDubTypography,
