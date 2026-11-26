@@ -95,12 +95,15 @@ data class StudioUiState(
 class StudioViewModel(application: Application) : AndroidViewModel(application) {
 
     private val appContext = application.applicationContext
+    private val prefs = appContext.getSharedPreferences("sada_dub_prefs", android.content.Context.MODE_PRIVATE)
     private val repository = DubProjectRepository(AppDatabase.getInstance(appContext).dubProjectDao())
     private val translationService = VideoTranslationService()
     private val dubbingEngine = DubbingAudioEngine(appContext)
     private val videoDownloader = VideoDownloader()
 
-    private val _uiState = MutableStateFlow(StudioUiState())
+    private val _uiState = MutableStateFlow(
+        StudioUiState(darkTheme = prefs.getBoolean("dark_theme", true))
+    )
     val uiState: StateFlow<StudioUiState> = _uiState.asStateFlow()
 
     val savedProjects: StateFlow<List<DubProjectEntity>> = repository.allProjects
@@ -118,6 +121,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun toggleDarkTheme(enabled: Boolean) {
+        prefs.edit().putBoolean("dark_theme", enabled).apply()
         _uiState.update { it.copy(darkTheme = enabled) }
     }
 

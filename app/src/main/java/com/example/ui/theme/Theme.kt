@@ -48,17 +48,24 @@ private val StudioLightColorScheme = lightColorScheme(
     onSecondary = Color.White,
     secondaryContainer = LightAmberContainer,
     onSecondaryContainer = LightAmberSecondary,
+    tertiary = LightCyanPrimary,
     background = LightCanvas,
     onBackground = LightTextPrimary,
     surface = LightSurface,
     onSurface = LightTextPrimary,
     surfaceVariant = LightSurfaceElevated,
     onSurfaceVariant = LightTextSecondary,
+    surfaceContainerLowest = LightSurface,
+    surfaceContainerLow = LightCanvas,
     surfaceContainer = LightSurface,
     surfaceContainerHigh = LightSurfaceElevated,
+    surfaceContainerHighest = LightBorder,
     outline = LightBorder,
+    outlineVariant = LightSurfaceElevated,
     error = StudioCoral,
-    onError = Color.White
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE4E6),
+    onErrorContainer = Color(0xFF9F1239)
 )
 
 private val SadaDubShapes = Shapes(

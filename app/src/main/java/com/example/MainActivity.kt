@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.Download
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -75,6 +78,21 @@ class MainActivity : ComponentActivity() {
             val viewModel: StudioViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val savedProjects by viewModel.savedProjects.collectAsStateWithLifecycle()
+
+            LaunchedEffect(uiState.darkTheme) {
+                val barStyle = if (uiState.darkTheme) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT
+                    )
+                }
+                enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle
+                )
+            }
 
             SadaDubTheme(darkTheme = uiState.darkTheme) {
                 SadaDubAppShell(
@@ -183,6 +201,18 @@ private fun SadaDubAppShell(
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
+                        },
+                        actions = {
+                            IconButton(
+                                onClick = { viewModel.toggleDarkTheme(!uiState.darkTheme) },
+                                modifier = Modifier.testTag("topbar_theme_toggle")
+                            ) {
+                                Icon(
+                                    imageVector = if (uiState.darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                                    contentDescription = if (uiState.darkTheme) "التبديل إلى الوضع الفاتح" else "التبديل إلى الوضع الداكن",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         },
                         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                             containerColor = MaterialTheme.colorScheme.background
