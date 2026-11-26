@@ -87,9 +87,13 @@ jobs:
           path: dist/SadaDub.apk
           retention-days: 90
 
-      - name: Publish GitHub Release on Tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish Direct APK to GitHub Releases
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
+          name: "صدى الدبلجة - أحدث نسخة APK"
+          body: "اضغط على ملف **SadaDub.apk** بالأسفل لتنزيل وتثبيت التطبيق مباشرة على هاتفك الأندرويد."
           files: dist/SadaDub.apk
-          generate_release_notes: true
+          make_latest: true
+          overwrite_files: true
